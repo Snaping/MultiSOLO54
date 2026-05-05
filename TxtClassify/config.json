@@ -1,0 +1,22 @@
+{
+    "model_name": "bert-base-chinese",
+    "num_labels": 10,
+    "max_length": 128,
+    "batch_size": 16,
+    "learning_rate": 2e-5,
+    "epochs": 3,
+    "warmup_steps": 100,
+    "labels": [
+        "科技",
+        "娱乐",
+        "体育",
+        "财经",
+        "旅游",
+        "教育",
+        "汽车",
+        "房产",
+        "游戏",
+        "其他"
+    ],
+    "device": "cuda"
+}

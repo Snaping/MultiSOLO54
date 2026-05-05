@@ -1,0 +1,7 @@
+PyQt5>=5.15.0
+music21>=8.1.0
+pydub>=0.25.1
+midi2audio>=0.1.1
+openai>=1.0.0
+requests>=2.31.0
+python-dotenv>=1.0.0

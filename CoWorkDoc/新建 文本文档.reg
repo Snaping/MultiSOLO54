@@ -1,0 +1,16 @@
+# 以管理员身份打开PowerShell，然后运行以下命令：
+
+# 1. 删除PythonCore注册表
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14" /f
+
+# 2. 删除所有Python卸载记录
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Anaconda3 2024.10-1 (Python 3.12.7 64-bit)" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{4F815F87-CE9F-45CF-AEDE-EDF03728F8E6}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{62DD7DAF-6279-46FA-A06B-C4A541244045}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{71BC2876-3319-44FC-B5C5-1C0B86FC2733}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{754A267E-52AE-4A9F-AFF4-F67EDC4B3610}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7BFF8368-33A0-4DB3-9442-F5C881FE1B4D}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{AC669800-A797-444D-A450-A5109BBC74DE}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{AC7F58DC-CF45-4B28-9EAE-AE152C588907}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EE615DC3-96ED-4BAD-8C76-ED4CCB561389}" /f
+reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EFA83559-2E1E-4671-85F7-B28AA1DD08D7}" /f

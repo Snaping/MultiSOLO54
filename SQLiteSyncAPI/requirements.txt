@@ -1,0 +1,6 @@
+PyQt6==6.7.0
+requests==2.31.0
+sqlalchemy==2.0.49
+python-dotenv==1.0.1
+uuid==1.30
+flask==2.3.3

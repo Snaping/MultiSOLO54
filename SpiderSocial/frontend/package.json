@@ -1,0 +1,20 @@
+{
+  "name": "sentiment-frontend",
+  "version": "1.0.0",
+  "description": "社交媒体情感分析系统前端",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.3.13",
+    "echarts": "^5.4.3",
+    "axios": "^1.6.2",
+    "element-plus": "^2.5.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.2",
+    "vite": "^5.0.10"
+  }
+}

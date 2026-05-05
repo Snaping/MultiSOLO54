@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>说话人分离系统 - Speaker Diarization</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎙️ 说话人分离系统</h1>
+            <p class="subtitle">多人对话分析 · 语音分割 · 实时标注</p>
+        </header>
+
+        <main>
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <h2>上传音频或视频文件</h2>
+                    <p>支持 MP3, WAV, M4A, MP4, AVI, MOV, FLAC 格式</p>
+                    <input type="file" id="fileInput" accept="audio/*,video/*" hidden>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        选择文件
+                    </button>
+                </div>
+
+                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">正在处理中...</p>
+                </div>
+            </section>
+
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h2>📊 分离结果</h2>
+                    <div class="file-info">
+                        <span id="fileName"></span>
+                        <span id="duration"></span>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="playAll()">▶ 播放全部</button>
+                    <button class="btn btn-secondary" onclick="stopPlayback()">⏹ 停止</button>
+                    <button class="btn btn-export" onclick="exportResults()">📥 导出结果</button>
+                </div>
+
+                <div class="speakers-summary" id="speakersSummary"></div>
+
+                <div class="timeline" id="timeline"></div>
+
+                <div class="segments-list" id="segmentsList"></div>
+            </section>
+        </main>
+
+        <div class="modal" id="annotationModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>编辑标注</h3>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>时间段</label>
+                        <input type="text" id="segmentTime" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>说话人</label>
+                        <select id="speakerSelect">
+                            <option value="">选择说话人</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>自定义名称</label>
+                        <input type="text" id="customSpeaker" placeholder="输入自定义名称">
+                    </div>
+                    <div class="form-group">
+                        <label>文本内容</label>
+                        <textarea id="segmentText" rows="4" placeholder="输入该段语音的文本内容"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveAnnotation()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

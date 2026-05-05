@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片OCR识别工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .status-bar {
+            background: rgba(255,255,255,0.9);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #999;
+        }
+        
+        .status-dot.ready {
+            background: #27ae60;
+        }
+        
+        .status-dot.error {
+            background: #e74c3c;
+        }
+        
+        .status-text {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .panel-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e8efff;
+        }
+        
+        .upload-area p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .upload-area small {
+            color: #999;
+        }
+        
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .settings {
+            margin-top: 20px;
+        }
+        
+        .setting-group {
+            margin-bottom: 15px;
+        }
+        
+        .setting-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .checkbox-item input {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .checkbox-item label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #eee;
+            color: #333;
+            margin-left: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #ddd;
+        }
+        
+        .btn-group {
+            margin-top: 20px;
+        }
+        
+        .result-area {
+            min-height: 300px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+            background: #fafafa;
+            color: #333;
+        }
+        
+        .result-area:empty::before {
+            content: '识别结果将显示在这里...';
+            color: #999;
+        }
+        
+        .export-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+            display: none;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 5px;
+        }
+        
+        .success {
+            color: #27ae60;
+            margin-top: 10px;
+            display: none;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📷 图片OCR识别工具</h1>
+            <p>支持多模型切换、多语言识别、图片预处理</p>
+        </div>
+        
+        <div class="status-bar" id="statusBar">
+            <div class="status-item">
+                <div class="status-dot" id="ocrStatus"></div>
+                <span class="status-text">OCR引擎: 检测中...</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="panel">
+                <div class="panel-title">📁 上传图片</div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div>
+                        <div style="font-size: 48px; margin-bottom: 15px;">📤</div>
+                        <p>点击或拖拽上传图片</p>
+                        <small>支持 JPG、PNG、BMP 格式</small>
+                    </div>
+                    <img id="imagePreview" alt="预览">
+                </div>
+                
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                
+                <div class="settings">
+                    <div class="setting-group">
+                        <label>选择OCR引擎</label>
+                        <select id="modelSelect">
+                            <option value="tesseract">Tesseract (快速)</option>
+                            <option value="easyocr">EasyOCR (精准)</option>
+                            <option value="simple">简单模式 (备用)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>选择识别语言</label>
+                        <select id="langSelect">
+                            <option value="ch">中文</option>
+                            <option value="en">English</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="ja">日本語</option>
+                            <option value="ko">한국어</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>图片预处理</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="deskew">
+                                <label for="deskew">自动纠偏</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="removeBg">
+                                <label for="removeBg">AI去背景</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="enableRotate">
+                                <label for="enableRotate">旋转</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="enableCrop">
+                                <label for="enableCrop">裁剪</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group" id="rotateSetting" style="display: none;">
+                        <label>旋转角度</label>
+                        <input type="number" id="rotateAngle" value="90" min="-360" max="360">
+                    </div>
+                    
+                    <div class="setting-group" id="cropSetting" style="display: none;">
+                        <label>裁剪区域 (x1,y1,x2,y2)</label>
+                        <input type="text" id="cropArea" placeholder="例如: 100,100,500,500">
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="recognizeBtn" disabled>开始识别</button>
+                    <button class="btn btn-secondary" id="clearBtn">清空</button>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>正在识别中...</p>
+                    <p style="font-size: 12px; color: #666;">首次使用EasyOCR需要下载模型，请耐心等待</p>
+                </div>
+                
+                <div class="error" id="error"></div>
+                <div class="success" id="success"></div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-title">📝 识别结果</div>
+                <div class="result-area" id="resultArea"></div>
+                
+                <div class="export-buttons">
+                    <button class="btn btn-primary" id="exportTxtBtn" disabled>导出TXT</button>
+                    <button class="btn btn-secondary" id="exportPdfBtn" disabled>导出PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const modelSelect = document.getElementById('modelSelect');
+        const langSelect = document.getElementById('langSelect');
+        const deskew = document.getElementById('deskew');
+        const removeBg = document.getElementById('removeBg');
+        const enableRotate = document.getElementById('enableRotate');
+        const enableCrop = document.getElementById('enableCrop');
+        const rotateAngle = document.getElementById('rotateAngle');
+        const cropArea = document.getElementById('cropArea');
+        const rotateSetting = document.getElementById('rotateSetting');
+        const cropSetting = document.getElementById('cropSetting');
+        const recognizeBtn = document.getElementById('recognizeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const success = document.getElementById('success');
+        const resultArea = document.getElementById('resultArea');
+        const exportTxtBtn = document.getElementById('exportTxtBtn');
+        const exportPdfBtn = document.getElementById('exportPdfBtn');
+        const statusBar = document.getElementById('statusBar');
+        const ocrStatus = document.getElementById('ocrStatus');
+        
+        let currentFile = null;
+        let currentResult = '';
+        let availableModels = [];
+        
+        enableRotate.addEventListener('change', () => {
+            rotateSetting.style.display = enableRotate.checked ? 'block' : 'none';
+        });
+        
+        enableCrop.addEventListener('change', () => {
+            cropSetting.style.display = enableCrop.checked ? 'block' : 'none';
+        });
+        
+        async function checkHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                if (data.ocr_engine_ready) {
+                    ocrStatus.className = 'status-dot ready';
+                    ocrStatus.nextElementSibling.textContent = `OCR引擎: 就绪 (${data.models.join(', ')})`;
+                    availableModels = data.models;
+                    recognizeBtn.disabled = false;
+                    
+                    if (availableModels.length > 0) {
+                        modelSelect.innerHTML = availableModels.map(m => {
+                            const labels = {
+                                'tesseract': 'Tesseract (快速)',
+                                'easyocr': 'EasyOCR (精准)',
+                                'simple': '简单模式 (备用)'
+                            };
+                            return `<option value="${m}">${labels[m] || m}</option>`;
+                        }).join('');
+                    }
+                } else {
+                    ocrStatus.className = 'status-dot error';
+                    ocrStatus.nextElementSibling.textContent = 'OCR引擎: 未就绪';
+                    recognizeBtn.disabled = true;
+                    showError('OCR服务未就绪，请检查服务器日志');
+                }
+            } catch (err) {
+                ocrStatus.className = 'status-dot error';
+                ocrStatus.nextElementSibling.textContent = 'OCR引擎: 连接失败';
+                recognizeBtn.disabled = true;
+                showError('无法连接到服务器，请检查服务是否启动');
+            }
+        }
+        
+        checkHealth();
+        
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/bmp', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                showError('请选择有效的图片文件 (JPG, PNG, BMP)');
+                return;
+            }
+            
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                uploadArea.querySelector('div').style.display = 'none';
+                resultArea.innerHTML = '';
+                currentResult = '';
+                exportTxtBtn.disabled = true;
+                exportPdfBtn.disabled = true;
+                hideMessages();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        recognizeBtn.addEventListener('click', async () => {
+            if (!currentFile) {
+                showError('请先上传图片');
+                return;
+            }
+            
+            const selectedModel = modelSelect.value;
+            if (!availableModels.includes(selectedModel)) {
+                showError(`所选引擎 "${selectedModel}" 不可用`);
+                return;
+            }
+            
+            loading.style.display = 'block';
+            hideMessages();
+            recognizeBtn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('image', currentFile);
+            formData.append('model', selectedModel);
+            formData.append('lang', langSelect.value);
+            formData.append('deskew', deskew.checked);
+            formData.append('remove_background', removeBg.checked);
+            formData.append('rotate', enableRotate.checked ? rotateAngle.value : 0);
+            formData.append('crop', enableCrop.checked);
+            formData.append('crop_area', enableCrop.checked ? cropArea.value : '');
+            
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    body: formData,
+                    timeout: 120000
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultArea.textContent = result.text;
+                    currentResult = result.text;
+                    exportTxtBtn.disabled = false;
+                    exportPdfBtn.disabled = false;
+                    showSuccess('识别完成！');
+                } else {
+                    showError(result.error || '识别失败');
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    showError('请求超时，请重试');
+                } else {
+                    showError('网络错误或服务器异常: ' + err.message);
+                }
+            } finally {
+                loading.style.display = 'none';
+                recognizeBtn.disabled = false;
+            }
+        });
+        
+        clearBtn.addEventListener('click', () => {
+            currentFile = null;
+            currentResult = '';
+            imagePreview.style.display = 'none';
+            uploadArea.querySelector('div').style.display = 'block';
+            resultArea.innerHTML = '';
+            exportTxtBtn.disabled = true;
+            exportPdfBtn.disabled = true;
+            hideMessages();
+            fileInput.value = '';
+        });
+        
+        exportTxtBtn.addEventListener('click', async () => {
+            if (!currentResult) return;
+            
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: currentResult,
+                        format: 'txt',
+                        filename: 'ocr_result'
+                    })
+                });
+                
+                const blob = await response.blob();
+                downloadFile(blob, 'ocr_result.txt');
+            } catch (err) {
+                showError('导出失败: ' + err.message);
+            }
+        });
+        
+        exportPdfBtn.addEventListener('click', async () => {
+            if (!currentResult) return;
+            
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: currentResult,
+                        format: 'pdf',
+                        filename: 'ocr_result'
+                    })
+                });
+                
+                const blob = await response.blob();
+                downloadFile(blob, 'ocr_result.pdf');
+            } catch (err) {
+                showError('导出失败: ' + err.message);
+            }
+        });
+        
+        function showError(msg) {
+            error.textContent = msg;
+            error.style.display = 'block';
+            success.style.display = 'none';
+        }
+        
+        function showSuccess(msg) {
+            success.textContent = msg;
+            success.style.display = 'block';
+            error.style.display = 'none';
+        }
+        
+        function hideMessages() {
+            error.style.display = 'none';
+            success.style.display = 'none';
+        }
+        
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

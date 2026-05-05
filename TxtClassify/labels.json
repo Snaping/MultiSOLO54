@@ -1,0 +1,14 @@
+{
+    "labels": [
+        {"id": 0, "name": "科技", "description": "科技类新闻"},
+        {"id": 1, "name": "娱乐", "description": "娱乐类新闻"},
+        {"id": 2, "name": "体育", "description": "体育类新闻"},
+        {"id": 3, "name": "财经", "description": "财经类新闻"},
+        {"id": 4, "name": "旅游", "description": "旅游类新闻"},
+        {"id": 5, "name": "教育", "description": "教育类新闻"},
+        {"id": 6, "name": "汽车", "description": "汽车类新闻"},
+        {"id": 7, "name": "房产", "description": "房产类新闻"},
+        {"id": 8, "name": "游戏", "description": "游戏类新闻"},
+        {"id": 9, "name": "其他", "description": "其他类新闻"}
+    ]
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+output/
+uploads/
+.DS_Store
+*.mid
+*.midi
+*.wav
+*.mp3
